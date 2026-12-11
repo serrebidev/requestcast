@@ -22,6 +22,7 @@ TESTS = (
     "test_deezer_import_match.py",
     "test_download_permissions.py",
     "test_download_retries.py",
+    "test_ffmpeg_install.py",
     "test_first_run.py",
     "test_job_history.py",
     "test_large_import.py",

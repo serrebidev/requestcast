@@ -19,6 +19,7 @@ installs a newer one when there is one, and reports what it did in plain languag
 
 from __future__ import annotations
 
+import hashlib
 import io
 import json
 import os
@@ -42,10 +43,14 @@ YTDLP_LINUX_URL = "https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-
 YTDLP_MACOS_URL = "https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp_macos"
 YTDLP_RELEASE_API = "https://api.github.com/repos/yt-dlp/yt-dlp/releases/latest"
 PYPI_RELEASE_API = "https://pypi.org/pypi/{name}/json"
+# Pinned to a BtbN month-end autobuild (kept upstream, unlike the daily builds):
+# a floating "latest" URL could change or vanish under a first run, and without a
+# checksum there was no way to tell a good download from a bad or tampered one.
 FFMPEG_WINDOWS_URL = (
-    "https://github.com/BtbN/FFmpeg-Builds/releases/latest/download/"
-    "ffmpeg-master-latest-win64-gpl.zip"
+    "https://github.com/BtbN/FFmpeg-Builds/releases/download/"
+    "autobuild-2026-11-30-12-45/ffmpeg-n9.1-7-gb19b76de55-win64-gpl-9.1.zip"
 )
+FFMPEG_WINDOWS_SHA256 = "9eed0a1d7afe36f2ecb44c03104a545c62ef87cc017f7d862ea18bffe0204a14"
 DENO_RELEASE_API = "https://api.github.com/repos/denoland/deno/releases/latest"
 DENO_DOWNLOAD_URL = "https://github.com/denoland/deno/releases/latest/download/{asset}"
 # Deno publishes one zip per platform, each holding a single self-contained binary.
@@ -191,7 +196,8 @@ def install_deno(progress: ProgressCallback | None = None) -> str:
 
 
 def install_ffmpeg(progress: ProgressCallback | None = None) -> tuple[str, str]:
-    """Fetch a static ffmpeg build and keep only ffmpeg and ffprobe from it."""
+    """Fetch a pinned static ffmpeg build, verify its checksum, and keep ffmpeg,
+    ffprobe, and the licence from it."""
     if os.name != "nt":
         raise RuntimeError(
             "Install ffmpeg with your system package manager, for example "
@@ -201,6 +207,11 @@ def install_ffmpeg(progress: ProgressCallback | None = None) -> tuple[str, str]:
         progress("Downloading ffmpeg (about 80 MB)")
     response = requests.get(FFMPEG_WINDOWS_URL, timeout=DOWNLOAD_TIMEOUT)
     response.raise_for_status()
+    if hashlib.sha256(response.content).hexdigest() != FFMPEG_WINDOWS_SHA256:
+        raise RuntimeError(
+            "The downloaded ffmpeg archive did not match its expected checksum, "
+            "so nothing was installed. Please try again."
+        )
     if progress:
         progress("Extracting ffmpeg and ffprobe")
     target = tools_dir()
@@ -209,9 +220,9 @@ def install_ffmpeg(progress: ProgressCallback | None = None) -> tuple[str, str]:
     with zipfile.ZipFile(io.BytesIO(response.content)) as archive:
         for member in archive.infolist():
             filename = Path(member.filename).name.lower()
-            if filename not in {"ffmpeg.exe", "ffprobe.exe"}:
+            if filename not in {"ffmpeg.exe", "ffprobe.exe", "license.txt"}:
                 continue
-            destination = target / filename
+            destination = target / ("LICENSE.txt" if filename == "license.txt" else filename)
             with archive.open(member) as source, destination.open("wb") as handle:
                 shutil.copyfileobj(source, handle)
             extracted[filename] = str(destination)

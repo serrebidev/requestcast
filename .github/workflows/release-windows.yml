@@ -110,7 +110,8 @@ jobs:
             'tests/test_search_limits.py',
             'tests/test_download_retries.py',
             'tests/test_orphaned_jobs.py',
-            'tests/test_tool_updates.py'
+            'tests/test_tool_updates.py',
+            'tests/test_ffmpeg_install.py'
           )
           foreach ($test in $suite) {
             if ($exitCode -ne 0) { break }

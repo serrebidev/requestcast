@@ -1,4 +1,4 @@
 """RequestCast: search, download, tag, and file music into a request library."""
 
-__version__ = "1.8.18"
+__version__ = "1.8.19"
 # Updating this file triggers a verified Windows release build.

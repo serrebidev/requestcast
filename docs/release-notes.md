@@ -1,3 +1,14 @@
+## 1.8.19
+
+**The Windows ffmpeg download is pinned and verified.** On first run, RequestCast
+fetches ffmpeg from the BtbN FFmpeg-Builds project. It used to ask for that
+project's newest build, whatever it happened to be that day, and install it
+unchecked. It now downloads one specific build (the 2026-11-30 month-end
+autobuild, FFmpeg 9.1) and checks the download against its published SHA-256
+checksum before extracting anything; a download that does not match is refused
+and nothing is installed. The build's licence file is now kept beside ffmpeg and
+ffprobe in the tools folder.
+
 ## 1.8.8
 
 Maintenance release: charset-normalizer 3.5.1 -> 3.5.2 (patch bump), GitHub Actions updated to Node 24-compatible versions (checkout v5, setup-python v6).
