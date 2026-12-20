@@ -1,3 +1,10 @@
+## 1.8.20
+
+**Downloads work in the Microsoft Store copy.** RequestCast installs yt-dlp, ffmpeg
+and Deno on first run. The Store's program folder cannot be written to, so nothing
+was installed and downloads failed. The tools now go in your user folder when the
+program folder is read-only. The portable ZIP still keeps them beside the program.
+
 ## 1.8.19
 
 **The Windows ffmpeg download is pinned and verified.** On first run, RequestCast

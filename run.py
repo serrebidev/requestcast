@@ -145,6 +145,8 @@ def main() -> int:
         print("Packaged imports succeeded.")
         return 0
 
+    # Before anything writes there: yt-dlp, ffmpeg and Deno run from this folder.
+    config.share_data_folder(config.user_config_dir())
     settings = config.load()
     diagnostic_only = "--diagnose" in sys.argv
     diagnostics_enabled = diagnostics_are_wanted(settings, sys.argv, diagnostic_only)

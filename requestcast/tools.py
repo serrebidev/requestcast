@@ -72,7 +72,18 @@ ProgressCallback = Callable[[str], None]
 
 
 def tools_dir() -> Path:
-    return config.app_dir() / "tools"
+    """Beside the program, or in the user's folder when nothing can be installed there.
+
+    The program folder is read-only in a Microsoft Store copy.
+    """
+    beside_program = config.app_dir() / "tools"
+    if (
+        beside_program.is_dir()
+        or not config.is_frozen()
+        or config._directory_is_writable(config.app_dir())
+    ):
+        return beside_program
+    return config.user_config_dir() / "tools"
 
 
 def _executable_names(name: str) -> Iterable[str]:
