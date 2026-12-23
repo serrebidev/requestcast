@@ -1,3 +1,9 @@
+## 1.8.21
+
+Maintenance release: pypdf 7.1.1 -> 7.2.0. RequestCast uses pypdf only to read
+PDF files, and nothing it relies on changed; the update brings pypdf's new
+security limits and performance work. No behaviour changes.
+
 ## 1.8.20
 
 **Downloads work in the Microsoft Store copy.** RequestCast installs yt-dlp, ffmpeg
